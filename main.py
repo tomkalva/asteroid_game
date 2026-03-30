@@ -1,10 +1,13 @@
 import pygame
+import sys
 from pygame.time import Clock
 from constants import *
-from logger import log_state
+from logger import log_state, log_event
 from player import *
 from asteroid import *
 from asteroidfield import *
+from circleshape import CircleShape
+
 
 def main():
     pygame.init()
@@ -20,7 +23,7 @@ def main():
     asteroids = pygame.sprite.Group()
 
     Asteroid.containers = (asteroids, updatable, drawable)
-    AsteroidField.containers = (updatable)
+    AsteroidField.containers = updatable
     asteroid_field = AsteroidField()
 
     Player.containers = (updatable, drawable)
@@ -28,10 +31,16 @@ def main():
 
     while True:
         log_state()
-        for event in pygame.event.get():
-            pass
         screen.fill("black")
         updatable.update(dt)
+
+        for asteroid in asteroids:
+            if asteroid.collides_with(player):
+                log_event("player_hit")
+                print("Game over!")
+                sys.exit()
+
+
         for object in drawable:
             object.draw(screen)
         pygame.display.flip()
